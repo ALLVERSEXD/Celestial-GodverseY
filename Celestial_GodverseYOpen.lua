@@ -8,17 +8,17 @@ local PlayerGui = LocalPlayer:WaitForChild("PlayerGui")
 local ICON_ASSET_ID = ""
 
 local tbl = {
-	"13_RONNYYY",
-	"Duff_LEVI",
-	"AADILLZ",
-	"Deepak_Y0",
-	"nishkarsh7121",
-	"Saif_x97",
-	"mehu5324",
-	"johan06826",
-	"your_buttler",
-	"SADBIRD19",
-	"Wednesday143095",
+	"AGKaBaap_YadsanAsuka",
+	"Yadsan_Godverse",
+	"CSXLuffy01",
+	"AnoushkaXAyan",
+	"YoriichixCelestial",
+	"kagaya_himself",
+	"VSx_DANGER3333",
+	"Zenex_20102",
+	"coffepaglu07",
+	"gwarhan67",
+	"VSXTOXIC8535",
 }
 
 local v1
@@ -321,7 +321,7 @@ local textLabel = Instance.new("TextLabel")
 textLabel.Size = UDim2.new(1, 0, 0, 76)
 	textLabel.Position = UDim2.new(0, 0, 0, 78)
 textLabel.BackgroundTransparency = 1
-textLabel.Text = "ENTER YOUR NAME 💀"
+textLabel.Text = "ENTER YOUR NAME ✨"
 textLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
 textLabel.Font = Enum.Font.GothamBold
 textLabel.TextSize = 22
@@ -399,7 +399,7 @@ function createTargetSelectionGUI()
 	textLabel.Size = UDim2.new(1, 0, 0, 60)
 		textLabel.Position = UDim2.new(0, 0, 0, 78)
 	textLabel.BackgroundTransparency = 1
-	textLabel.Text = "DO YOU HAVE A TARGET ?"
+	textLabel.Text = "DO YOU HAVE A TARGET 😡"
 	textLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
 	textLabel.Font = Enum.Font.GothamBold
 	textLabel.TextSize = 20
@@ -477,7 +477,7 @@ function createTargetNameGUI()
 	textLabel.Size = UDim2.new(1, 0, 0, 76)
 	textLabel.Position = UDim2.new(0, 0, 0, 78)
 	textLabel.BackgroundTransparency = 1
-	textLabel.Text = "ENTER TARGET'S NAME "
+	textLabel.Text = "ENTER TARGET NAME 🎯"
 	textLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
 	textLabel.Font = Enum.Font.GothamBold
 	textLabel.TextSize = 22
