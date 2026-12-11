@@ -8,17 +8,11 @@ local PlayerGui = LocalPlayer:WaitForChild("PlayerGui")
 local ICON_ASSET_ID = ""
 
 local tbl = {
-	"AGKaBaap_YadsanAsuka",
-	"Yadsan_Godverse",
-	"CSXLuffy01",
-	"AnoushkaXAyan",
-	"YoriichixCelestial",
-	"kagaya_himself",
-	"VSx_DANGER3333",
-	"Zenex_20102",
-	"coffepaglu07",
-	"gwarhan67",
-	"VSXTOXIC8535",
+	"Vengenc21",
+	"usernameZRX",
+	"Ihamid1",
+	"DON_777697",
+	"TheRedAuth0r",
 }
 
 local v1
