@@ -4111,6 +4111,184 @@ end)()
 		})
 		Track({ Disconnect = function() MR.on = false end })
 	end
+
+-- ZEROXMERCYZ TAB (inside a function so the script stays under Lua's local limit)
+;(function()
+	local Tab = Window:Tab({ Title = "ZeroXMercyZ", Icon = "zap" })
+
+	local Players = game:GetService("Players")
+	local LocalPlayer = Players.LocalPlayer
+	local env = (type(g) == "table" and g) or (getgenv and getgenv()) or _G
+
+	local function sleep(sec)
+		if type(fw) == "function" then
+			fw(sec)
+		else
+			task.wait(sec)
+		end
+	end
+
+	local function toast(title, text, icon, dur)
+		if type(env.notify) == "function" then
+			pcall(function() env.notify(title, text, dur or 3) end)
+			return
+		end
+		if type(Notify) == "function" then
+			pcall(function() Notify(title, text, icon or "info", dur or 3) end)
+		end
+	end
+
+	local function resolvePlayer(query)
+		if type(env.findplr) == "function" then
+			local ok, res = pcall(env.findplr, query)
+			if ok and res then return res end
+		end
+		if not query or tostring(query) == "" then return nil end
+		local q = string.lower(tostring(query))
+		for _, p in ipairs(Players:GetPlayers()) do
+			if string.find(string.lower(p.Name), q, 1, true)
+				or (p.DisplayName and string.find(string.lower(p.DisplayName), q, 1, true)) then
+				return p
+			end
+		end
+		return nil
+	end
+
+	local function waitForBus(timeout)
+		local ws = env.Workspace or workspace
+		local vehiclesFolder = ws and ws:FindFirstChild("Vehicles")
+		if not vehiclesFolder then return nil end
+		local ownerPlr = env.LocalPlayer or LocalPlayer
+		local elapsed = 0
+		while elapsed < (timeout or 5) do
+			for _, v in ipairs(vehiclesFolder:GetChildren()) do
+				if v:IsA("Model") and v.Name == "SchoolBus" then
+					local ownerVal = v:FindFirstChild("owner")
+					if ownerVal and ownerVal.Value == ownerPlr then
+						return v
+					end
+				end
+			end
+			sleep(0.2)
+			elapsed = elapsed + 0.2
+		end
+		return nil
+	end
+
+	local function ensureSchoolBus()
+		local vehicle = type(env.get_vehicle) == "function" and env.get_vehicle() or nil
+		if not vehicle or vehicle.Name ~= "SchoolBus" then
+			if type(env.spawn_any_vehicle) == "function" then
+				pcall(env.spawn_any_vehicle, "SchoolBus")
+			end
+			sleep(0.5)
+			vehicle = waitForBus(5)
+		end
+		return (vehicle and vehicle.Name == "SchoolBus") and vehicle or nil
+	end
+
+	local selectedTarget = nil
+
+	local function runBusAction(inputVal, fnName, actionLabel, successFmt)
+		local query = (inputVal and tostring(inputVal) ~= "") and tostring(inputVal) or selectedTarget
+		local target = resolvePlayer(query)
+		if not target then
+			toast("Error", "Target not found.", "circle-alert", 5)
+			return
+		end
+		if env.Not_Ever_Sitting then
+			toast("Error", "Anti-Sit is enabled, turn it off first!", "circle-alert", 5)
+			return
+		end
+
+		local bus = ensureSchoolBus()
+		if not bus then
+			toast("Error", "Failed to spawn/find SchoolBus.", "circle-alert", 3)
+			return
+		end
+
+		local actionFn = env[fnName]
+		if type(actionFn) ~= "function" then
+			toast("Error", "Missing helper: " .. tostring(fnName), "circle-alert", 3)
+			return
+		end
+
+		local ok, err = pcall(actionFn, target)
+		if ok then
+			toast("Success", string.format(successFmt, tostring(target.Name)), "check", 3)
+		else
+			toast("Error", actionLabel .. " failed: " .. tostring(err), "circle-alert", 4)
+		end
+	end
+
+	do
+		Tab:Section({ Title = "ZeroXMercyZ Target" })
+		local function playerNames()
+			local list = {}
+			for _, p in ipairs(Players:GetPlayers()) do
+				if p ~= LocalPlayer then
+					table.insert(list, p.Name)
+				end
+			end
+			return list
+		end
+
+		local drop = Tab:Dropdown({
+			Title = "Player",
+			Values = playerNames(),
+			Multi = false,
+			AllowNone = true,
+			Callback = function(o)
+				local pick = type(o) == "table" and (o.Title or o[1]) or o
+				selectedTarget = (pick and pick ~= "") and pick or nil
+			end
+		})
+
+		local function refresh()
+			task.defer(function()
+				pcall(function() drop:Refresh(playerNames()) end)
+			end)
+		end
+
+		Track(Players.PlayerAdded:Connect(refresh))
+		Track(Players.PlayerRemoving:Connect(refresh))
+	end
+
+	do
+		Tab:Section({ Title = "SchoolBus Actions (YS)" })
+
+		Tab:Input({
+			Title = "Bring Player (YS)",
+			Placeholder = "user or display...",
+			Callback = function(v)
+				runBusAction(v, "vehicle_bring_player", "Bring Player", "Bringing player: %s")
+			end
+		})
+
+		Tab:Input({
+			Title = "Kill Player (YS)",
+			Placeholder = "user or display...",
+			Callback = function(v)
+				runBusAction(v, "vehicle_kill_player", "Kill Player", "Killing player: %s")
+			end
+		})
+
+		Tab:Input({
+			Title = "Void Player (YS)",
+			Placeholder = "user or display...",
+			Callback = function(v)
+				runBusAction(v, "vehicle_void_player", "Void Player", "Sending player to the Void | player: %s")
+			end
+		})
+
+		Tab:Input({
+			Title = "Skydive Player (YS)",
+			Placeholder = "user or display...",
+			Callback = function(v)
+				runBusAction(v, "vehicle_skydive_player", "Skydive Player", "Skydiving player: %s")
+			end
+		})
+	end
 end)()
 
 pcall(function()
