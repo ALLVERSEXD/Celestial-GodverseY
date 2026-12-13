@@ -868,16 +868,28 @@ end)
 		end
 	end))
 
-	-- CREDIT
+-- CREDIT
 	local Credits = Scroll(pages.Credit, { Size = UDim2.fromScale(1, 1) })
 	List(Credits, 2)
 	local rows = {
 		{ "ZERO MERCY ⚡", ROLE_COLOR.Creator, 20 },
 		{ "NEW UPDATE", ACCENT, 13 },
 		{ " ", WHITE, 8 },
-		{ "CREATOR - Yadsan_GodVerse 👑", ROLE_COLOR.Creator, 15 },
-		{ "OWNER - otc3130 ⭐", ROLE_COLOR.Owner, 15 },
-		{ "OWNER - Zenex_20102 🔥", Color3.fromRGB(80, 200, 255), 15 },
+		{ "CREATOR - Universe_DaddyXD 👑", ROLE_COLOR.Creator, 15 },
+		{ "OWNER - ZMOWNER_SHAFI ⭐", ROLE_COLOR.Owner, 15 },
+		{ "OWNER - ZM_ZENEX 🔥", Color3.fromRGB(80, 200, 255), 15 },
+		{ " ", WHITE, 8 },
+		{ "---BROTHER 👤---", WHITE, 15 },
+		{ "CsX_Luffy", WHITE, 14 },
+		{ " ", WHITE, 8 },
+		{ "---LEADERS 💫---", Color3.fromRGB(80, 170, 255), 15 },
+		{ "ZM_LUFFY", Color3.fromRGB(80, 170, 255), 14 },
+		{ "ZM_UMAIR", Color3.fromRGB(80, 170, 255), 14 },
+		{ "ZM_ALPHA", Color3.fromRGB(80, 170, 255), 14 },
+		{ "ZM_BRAND", Color3.fromRGB(80, 170, 255), 14 },
+		{ "ZM_SHIV", Color3.fromRGB(80, 170, 255), 14 },
+		{ "ZM_BUNNY", Color3.fromRGB(80, 170, 255), 14 },
+		{ "ZM_TALHA", Color3.fromRGB(80, 170, 255), 14 },
 		{ " ", WHITE, 8 },
 	}
 	for i, r in ipairs(rows) do
@@ -901,6 +913,7 @@ end)
 	end)
 end)()
 do
+	
 	local MARK = "`~ Zero•Mercy Anti Stealer Is Enabled ~`"
 	local enabled, prevBio, warned = false, nil, false
 
@@ -2898,8 +2911,8 @@ Window:Tab({ Title = "Troll", Icon = "smile" })
 		Tab:Input({ Title = "Delay (sec)", Placeholder = "1.5", Value = "1.5", Callback = function(v) S3.delay = tonumber(v) or 1.5 end })
 		Tab:Input({ Title = "Line Style", Placeholder = "@", Value = "@", Callback = function(v) S3.style = (v and v ~= "") and v or "@" end })
 		Tab:Toggle({
-			Title = "3 Target Spammer",
-			Desc = "Starts/stops Zero Mercy 3 Target spam.",
+			Title = "Zero Mercy Spammer",
+			Desc = "Starts/stops Zero Mercy spam V1.",
 			Value = false,
 			Callback = function(state)
 				S3.on = state
@@ -2907,7 +2920,7 @@ Window:Tab({ Title = "Troll", Icon = "smile" })
 				if not S3.announced then
 					S3.announced = true
 					playAlertSound()
-					sendLoadingBanner("3 TARGET SPAM LOADING....")
+					sendLoadingBanner("ZERO MERCY SPAM V1 LOADING....")
 				end
 				task.spawn(function()
 					while S3.on and (Running == nil or Running) do
@@ -2963,7 +2976,7 @@ Window:Tab({ Title = "Troll", Icon = "smile" })
 		Tab:Input({ Title = "Delay (sec)", Placeholder = "1.5", Value = "1.5", Callback = function(v) S2.delay = tonumber(v) or 1.5 end })
 		Tab:Input({ Title = "Line Style", Placeholder = "@", Value = "@", Callback = function(v) S2.style = (v and v ~= "") and v or "@" end })
 		Tab:Toggle({
-			Title = "2 Target Spammer",
+			Title = "Zero Mercy Spammer V2",
 			Desc = "Starts/stops Zero Mercy 2 Target spam.",
 			Value = false,
 			Callback = function(state)
@@ -2973,7 +2986,7 @@ Window:Tab({ Title = "Troll", Icon = "smile" })
 					S2.announced = true
 					pool2 = buildPatternList(getTagName())
 					playAlertSound()
-					sendLoadingBanner("2 TARGET SPAM LOADING....")
+					sendLoadingBanner("ZERO MERCY SPAM LOADING....")
 				end
 				task.spawn(function()
 					while S2.on and (Running == nil or Running) do
@@ -3005,8 +3018,8 @@ Window:Tab({ Title = "Troll", Icon = "smile" })
 		Tab:Input({ Title = "Delay (sec)", Placeholder = "2", Value = "2", Callback = function(v) P1.delay = tonumber(v) or 2 end })
 		Tab:Input({ Title = "Line Style", Placeholder = "_ @ # + ~", Value = "_", Callback = function(v) P1.style = (v and v ~= "") and v or "_" end })
 		Tab:Toggle({
-			Title = "Pattern-1 Spammer",
-			Desc = "Starts/stops Zero Mercy New Pattern-1 spam.",
+			Title = "Zero Mercy Spammer UV1",
+			Desc = "Starts/stops Zero Mercy spam UV1.",
 			Value = false,
 			Callback = function(state)
 				P1.on = state
@@ -3066,15 +3079,15 @@ Window:Tab({ Title = "Troll", Icon = "smile" })
 		Tab:Input({ Title = "Target Name", Placeholder = "Target name...", Callback = function(v) P2.target = v or "" end })
 		Tab:Input({ Title = "Delay (sec)", Placeholder = "0.9", Value = "0.9", Callback = function(v) P2.delay = tonumber(v) or 0.9 end })
 		Tab:Toggle({
-			Title = "Pattern-2 Spammer",
-			Desc = "Starts/stops Zero Mercy New Pattern-2 spam.",
+			Title = "Zero Mercy Spammer UV2",
+			Desc = "Starts/stops Zero Mercy Spam UV2.",
 			Value = false,
 			Callback = function(state)
 				P2.on = state
 				if not state then return end
 				if not P2.announced then
 					P2.announced = true
-					sendLoadingBanner("SPAM LOADING....")
+					sendLoadingBanner("ZERO MERCY SPAM LOADING....")
 				end
 				task.spawn(function()
 					while P2.on and (Running == nil or Running) do
@@ -3114,7 +3127,7 @@ Window:Tab({ Title = "Troll", Icon = "smile" })
 		Tab:Input({ Title = "Delay (sec)", Placeholder = "2", Value = "2", Callback = function(v) R100.delay = tonumber(v) or 2 end })
 		Tab:Input({ Title = "Line Style", Placeholder = "_ @ # + ~", Value = "_", Callback = function(v) R100.style = (v and v ~= "") and v or "_" end })
 		Tab:Toggle({
-			Title = "100+ ROAST Spammer",
+			Title = "ZM ROAST Spammer",
 			Desc = "Starts/stops Zero Mercy 100+ ROAST spam.",
 			Value = false,
 			Callback = function(state)
@@ -3190,7 +3203,7 @@ Window:Tab({ Title = "Troll", Icon = "smile" })
 					task.spawn(function()
 						local v1 = getRawOrDisplayName()
 						local v2 = string.rep("_", 153)
-						sendChat("ROASTER BY " .. v1 .. " 👑 " .. v2 .. " " .. v1 .. " SPAM LOADING....")
+						sendChat("ROASTER BY " .. v1 .. " 👑 " .. v2 .. " " .. v1 .. "ZERO MERCY SPAM LOADING....")
 					end)
 				end
 				task.spawn(function()
