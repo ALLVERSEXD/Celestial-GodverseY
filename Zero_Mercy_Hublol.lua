@@ -2429,7 +2429,892 @@ end)()
 	end })
 end)()
 
-Window:Tab({ Title = "Troll", Icon = "smile" })
+-- TROLL TAB (inside a function so the script stays under Lua's local limit)
+;(function()
+	local Tab = Window:Tab({ Title = "Troll", Icon = "smile" })
+
+	local Players = game:GetService("Players")
+	local RunService = game:GetService("RunService")
+	local StarterGui = game:GetService("StarterGui")
+	local CoreGui = game:GetService("CoreGui")
+	local LocalPlayer = Players.LocalPlayer
+
+	local selectedName = nil
+
+	local function notifyMsg(title, text, icon, dur)
+		if type(Notify) == "function" then
+			pcall(function() Notify(title or "Troll", tostring(text), icon or "info", dur or 3) end)
+			return
+		end
+		pcall(function()
+			StarterGui:SetCore("SendNotification", {
+				Title = title or "Troll",
+				Text = tostring(text),
+				Duration = dur or 3,
+			})
+		end)
+	end
+
+	local function getTarget()
+		if selectedName then
+			local plr = Players:FindFirstChild(selectedName)
+			if plr then return plr end
+		end
+		if typeof(_G.ArwaTarget) == "Instance" and _G.ArwaTarget:IsA("Player") and _G.ArwaTarget.Parent then
+			return _G.ArwaTarget
+		end
+		return nil
+	end
+
+	local function getRoot(char)
+		if not char then return nil end
+		local hum = char:FindFirstChildOfClass("Humanoid")
+		return (hum and hum.RootPart) or char:FindFirstChild("HumanoidRootPart")
+	end
+
+	local function getTorso(char)
+		if not char then return nil end
+		return char:FindFirstChild("Torso")
+			or char:FindFirstChild("UpperTorso")
+			or char:FindFirstChild("LowerTorso")
+			or char:FindFirstChild("HumanoidRootPart")
+	end
+
+	local function isR15(char)
+		local hum = char and char:FindFirstChildOfClass("Humanoid")
+		return hum ~= nil and hum.RigType == Enum.HumanoidRigType.R15
+	end
+
+	local function hasLowerTorso(char)
+		return char ~= nil and char:FindFirstChild("LowerTorso") ~= nil
+	end
+
+	local function ensureAnimator(hum)
+		if not hum then return nil end
+		local anim = hum:FindFirstChildOfClass("Animator")
+		if not anim then
+			anim = Instance.new("Animator")
+			anim.Parent = hum
+		end
+		return anim
+	end
+
+	-- Target selector + auto-refreshing dropdown
+	do
+		Tab:Section({ Title = "Target" })
+		local function playerNames()
+			local list = {}
+			for _, p in ipairs(Players:GetPlayers()) do
+				if p ~= LocalPlayer then
+					table.insert(list, p.Name)
+				end
+			end
+			return list
+		end
+
+		local drop = Tab:Dropdown({
+			Title = "Select Target",
+			Values = playerNames(),
+			Multi = false,
+			AllowNone = true,
+			Callback = function(o)
+				local pick = type(o) == "table" and (o.Title or o[1]) or o
+				selectedName = (pick and pick ~= "") and pick or nil
+				if selectedName then
+					local p = Players:FindFirstChild(selectedName)
+					if p then _G.ArwaTarget = p end
+				end
+			end
+		})
+
+		local function refresh()
+			task.defer(function()
+				pcall(function() drop:Refresh(playerNames()) end)
+			end)
+		end
+
+		Track(Players.PlayerAdded:Connect(refresh))
+		Track(Players.PlayerRemoving:Connect(refresh))
+	end
+
+	-- 1. Bang
+	do
+		Tab:Section({ Title = "Bang" })
+		local S = { on = false, conn = nil, noclipConn = nil, diedConn = nil, track = nil, anim = nil }
+		local offset = CFrame.new(0, 0, 1.1)
+
+		local function stop()
+			S.on = false
+			if S.conn then S.conn:Disconnect() S.conn = nil end
+			if S.noclipConn then S.noclipConn:Disconnect() S.noclipConn = nil end
+			if S.diedConn then S.diedConn:Disconnect() S.diedConn = nil end
+			if S.track then pcall(function() S.track:Stop() end) S.track = nil end
+			if S.anim then pcall(function() S.anim:Destroy() end) S.anim = nil end
+		end
+
+		Tab:Toggle({
+			Title = "Bang",
+			Desc = "Bang the selected target.",
+			Value = false,
+			Callback = function(state)
+				stop()
+				if not state then return end
+				local target = getTarget()
+				if not target or not target.Character then
+					notifyMsg("Troll", "❌ No target selected", "circle-alert", 3)
+					return
+				end
+				local char = LocalPlayer.Character
+				local hum = char and char:FindFirstChildOfClass("Humanoid")
+				local myRoot = getRoot(char)
+				if not char or not hum or not myRoot then
+					notifyMsg("Troll", "❌ No character", "circle-alert", 3)
+					return
+				end
+
+				S.on = true
+				S.noclipConn = RunService.Stepped:Connect(function()
+					for _, p in ipairs(Players:GetPlayers()) do
+						if p ~= LocalPlayer and p.Character then
+							for _, part in ipairs(p.Character:GetChildren()) do
+								if part:IsA("BasePart") and part.CanCollide then
+									part.CanCollide = false
+								end
+							end
+						end
+					end
+				end)
+
+				S.anim = Instance.new("Animation")
+				S.anim.AnimationId = isR15(char) and "rbxassetid://5918726674" or "rbxassetid://148840371"
+				S.track = hum:LoadAnimation(S.anim)
+				S.track:Play(0.1, 1, 1)
+				S.track:AdjustSpeed(3)
+
+				local targetName = target.Name
+				S.conn = RunService.Heartbeat:Connect(function()
+					if not S.on or (Running ~= nil and not Running) then return end
+					local tp = Players:FindFirstChild(targetName)
+					local torso = tp and tp.Character and getTorso(tp.Character)
+					local rp = getRoot(LocalPlayer.Character)
+					if torso and rp then
+						rp.CFrame = torso.CFrame * offset
+						rp.AssemblyLinearVelocity = Vector3.zero
+						rp.AssemblyAngularVelocity = Vector3.zero
+					end
+				end)
+
+				S.diedConn = hum.Died:Connect(stop)
+				notifyMsg("Troll", "💕 Bang ON", "heart", 3)
+			end
+		})
+		Track({ Disconnect = stop })
+	end
+
+	-- 2. Bang Target Face
+	do
+		Tab:Section({ Title = "Bang Target Face" })
+		local S = { on = false, conn = nil, startTick = 0 }
+
+		local function getFaceDir(plr, head)
+			local lv = head.CFrame.LookVector
+			if lv.Magnitude > 0.001 then return lv.Unit end
+			local hrp = plr.Character and plr.Character:FindFirstChild("HumanoidRootPart")
+			if hrp and hrp.CFrame.LookVector.Magnitude > 0.001 then
+				return hrp.CFrame.LookVector.Unit
+			end
+			return Vector3.new(0, 0, -1)
+		end
+
+		local function stop()
+			S.on = false
+			if S.conn then S.conn:Disconnect() S.conn = nil end
+			local hum = LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+			if hum then hum.Sit = false end
+		end
+
+		Tab:Toggle({
+			Title = "Bang Target Face",
+			Desc = "Sit and bang against the target's face.",
+			Value = false,
+			Callback = function(state)
+				stop()
+				if not state then return end
+				local target = getTarget()
+				if not target or not target.Character then
+					notifyMsg("Troll", "❌ No target selected", "circle-alert", 3)
+					return
+				end
+				S.on = true
+				S.startTick = tick()
+				notifyMsg("Troll", string.format("🍆 Banging %s's face", target.DisplayName), "info", 3)
+
+				S.conn = RunService.Heartbeat:Connect(function()
+					if not S.on or (Running ~= nil and not Running) then return end
+					local tp = getTarget()
+					local tChar = tp and tp.Character
+					local myChar = LocalPlayer.Character
+					local myHum = myChar and myChar:FindFirstChildOfClass("Humanoid")
+					local myRoot = myChar and myChar:FindFirstChild("HumanoidRootPart")
+					local head = tChar and tChar:FindFirstChild("Head")
+					if not (myHum and myRoot and head) then return end
+
+					myHum.Sit = true
+					local dir = getFaceDir(tp, head)
+					local wave = math.sin((tick() - S.startTick) * 22)
+					local pos = head.Position + dir * 0.9 + Vector3.new(0, 0.3, 0) + (-dir * (wave * 0.55))
+					myRoot.CFrame = CFrame.lookAt(pos, head.Position)
+					myRoot.AssemblyLinearVelocity = Vector3.zero
+					myRoot.AssemblyAngularVelocity = Vector3.zero
+				end)
+			end
+		})
+		Track({ Disconnect = stop })
+	end
+
+	-- 3. Jerk on Target
+	do
+		Tab:Section({ Title = "Jerk on Target" })
+		local S = { on = false, conn = nil, track = nil }
+
+		local function stop()
+			S.on = false
+			if S.conn then S.conn:Disconnect() S.conn = nil end
+			if S.track then
+				pcall(function() S.track:Stop() S.track:Destroy() end)
+				S.track = nil
+			end
+			local char = LocalPlayer.Character
+			if char then
+				for _, part in ipairs(char:GetChildren()) do
+					if part:IsA("BasePart") then part.CanCollide = true end
+				end
+				local hrp = char:FindFirstChild("HumanoidRootPart")
+				if hrp then
+					hrp.Velocity = Vector3.zero
+					hrp.RotVelocity = Vector3.zero
+				end
+				local anim = ensureAnimator(char:FindFirstChildOfClass("Humanoid"))
+				if anim then
+					for _, tr in ipairs(anim:GetPlayingAnimationTracks()) do
+						local id = tr.Animation and tr.Animation.AnimationId
+						if id == "rbxassetid://698251653" or id == "rbxassetid://72042024" then
+							pcall(function() tr:Stop() tr:Destroy() end)
+						end
+					end
+				end
+			end
+		end
+
+		Tab:Toggle({
+			Title = "Jerk on Target",
+			Desc = "Lock behind target and loop jerk animation.",
+			Value = false,
+			Callback = function(state)
+				stop()
+				if not state then return end
+				local target = getTarget()
+				if not target or not target.Character then
+					notifyMsg("Troll", "❌ No target selected", "circle-alert", 3)
+					return
+				end
+
+				S.on = true
+				notifyMsg("Troll", string.format("💦 Jerking on %s", target.DisplayName), "info", 3)
+
+				task.spawn(function()
+					local lastChar = nil
+					while S.on and (Running == nil or Running) do
+						local char = LocalPlayer.Character
+						local hum = char and char:FindFirstChildOfClass("Humanoid")
+						local animator = hum and hum:FindFirstChildOfClass("Animator")
+						if hum and animator and hum.Health > 0 then
+							local r15 = hum.RigType == Enum.HumanoidRigType.R15
+							if lastChar ~= char then
+								lastChar = char
+								if S.track then
+									pcall(function() S.track:Stop() S.track:Destroy() end)
+									S.track = nil
+								end
+							end
+							if not S.track then
+								local a = Instance.new("Animation")
+								a.AnimationId = r15 and "rbxassetid://698251653" or "rbxassetid://72042024"
+								S.track = animator:LoadAnimation(a)
+								S.track.Priority = Enum.AnimationPriority.Action
+							end
+							S.track:Play()
+							local spd = r15 and 0.7 or 0.65
+							S.track:AdjustSpeed(spd)
+							S.track.TimePosition = 0.6
+							while S.on and S.track and S.track.TimePosition < spd do
+								task.wait()
+							end
+							if S.track then pcall(function() S.track:Stop() end) end
+						else
+							task.wait(0.5)
+						end
+					end
+				end)
+
+				S.conn = RunService.Stepped:Connect(function()
+					if not S.on or (Running ~= nil and not Running) then return end
+					local tp = getTarget()
+					if not tp then
+						notifyMsg("Troll", "💦 Target left", "info", 3)
+						stop()
+						return
+					end
+					local myChar = LocalPlayer.Character
+					local tChar = tp.Character
+					local myRoot = myChar and myChar:FindFirstChild("HumanoidRootPart")
+					local myHum = myChar and myChar:FindFirstChildOfClass("Humanoid")
+					local tRoot = tChar and tChar:FindFirstChild("HumanoidRootPart")
+					local tHum = tChar and tChar:FindFirstChildOfClass("Humanoid")
+					if myRoot and myHum and myHum.Health > 0 and tRoot and tHum and tHum.Health > 0 then
+						for _, part in ipairs(myChar:GetChildren()) do
+							if part:IsA("BasePart") then part.CanCollide = false end
+						end
+						myRoot.Velocity = Vector3.zero
+						myRoot.CFrame = tRoot.CFrame * CFrame.new(0, 0, -2.5) * CFrame.Angles(0, math.pi, 0)
+					end
+				end)
+			end
+		})
+		Track({ Disconnect = stop })
+	end
+
+	-- 4. Hug Target
+	do
+		Tab:Section({ Title = "Hug Target" })
+		local S = { on = false, conn = nil, track = nil }
+
+		local function stop()
+			S.on = false
+			if S.conn then S.conn:Disconnect() S.conn = nil end
+			if S.track then pcall(function() S.track:Stop(0) end) S.track = nil end
+		end
+
+		local function updatePos()
+			local char = LocalPlayer.Character
+			local myRoot = char and char:FindFirstChild("HumanoidRootPart")
+			local tp = getTarget()
+			local tRoot = tp and tp.Character and tp.Character:FindFirstChild("HumanoidRootPart")
+			if myRoot and tRoot then
+				myRoot.CFrame = CFrame.new((tRoot.CFrame * CFrame.new(0, -0.2, -1.2)).Position, tRoot.Position)
+			end
+		end
+
+		Tab:Toggle({
+			Title = "Hug Target",
+			Desc = "Hug the selected target (R15 only).",
+			Value = false,
+			Callback = function(state)
+				stop()
+				if not state then return end
+				local target = getTarget()
+				if not target or not target.Character then
+					notifyMsg("Troll", "❌ No target selected", "circle-alert", 3)
+					return
+				end
+				local char = LocalPlayer.Character
+				local hum = char and char:FindFirstChildOfClass("Humanoid")
+				if not hum then return end
+				if hum.RigType ~= Enum.HumanoidRigType.R15 then
+					notifyMsg("Troll", "⚠️ R15 only", "circle-alert", 3)
+					return
+				end
+
+				S.on = true
+				updatePos()
+				pcall(function()
+					local ok, res = pcall(function()
+						return hum:PlayEmoteAndGetAnimTrackById(80878214292612)
+					end)
+					if ok and res then
+						res.Looped = true
+						S.track = res
+					else
+						local a = Instance.new("Animation")
+						a.AnimationId = "rbxassetid://80878214292612"
+						local tr = hum:LoadAnimation(a)
+						tr.Priority = Enum.AnimationPriority.Action4
+						tr.Looped = true
+						tr:Play(0)
+						S.track = tr
+					end
+				end)
+
+				S.conn = RunService.Heartbeat:Connect(function()
+					if S.on and (Running == nil or Running) then
+						updatePos()
+					end
+				end)
+			end
+		})
+		Track({ Disconnect = stop })
+	end
+
+	-- 5. Sit on Target
+	do
+		Tab:Section({ Title = "Sit on Target" })
+		local S = { on = false, conn = nil }
+
+		local function stop()
+			S.on = false
+			if S.conn then S.conn:Disconnect() S.conn = nil end
+			local hum = LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+			if hum then hum.Sit = false end
+		end
+
+		Tab:Toggle({
+			Title = "Sit on Target",
+			Desc = "Sit on top of the selected target.",
+			Value = false,
+			Callback = function(state)
+				stop()
+				if not state then return end
+				local target = getTarget()
+				if not target or not target.Character then
+					notifyMsg("Troll", "❌ No target selected", "circle-alert", 3)
+					return
+				end
+				S.on = true
+				notifyMsg("Troll", string.format("💺 Sitting on %s", target.DisplayName), "info", 3)
+				S.conn = RunService.Heartbeat:Connect(function()
+					if not S.on or (Running ~= nil and not Running) then return end
+					local tp = getTarget()
+					local tRoot = tp and tp.Character and tp.Character:FindFirstChild("HumanoidRootPart")
+					local myChar = LocalPlayer.Character
+					local myHum = myChar and myChar:FindFirstChildOfClass("Humanoid")
+					local myRoot = myChar and myChar:FindFirstChild("HumanoidRootPart")
+					if tRoot and myHum and myRoot then
+						myHum.Sit = true
+						myRoot.CFrame = tRoot.CFrame * CFrame.new(0, 2.2, 0)
+						myRoot.AssemblyLinearVelocity = Vector3.zero
+						myRoot.AssemblyAngularVelocity = Vector3.zero
+					end
+				end)
+			end
+		})
+		Track({ Disconnect = stop })
+	end
+
+	-- 6. Backpack
+	do
+		Tab:Section({ Title = "Backpack" })
+		local S = { on = false, conn = nil, track = nil }
+
+		local function stop()
+			S.on = false
+			if S.conn then S.conn:Disconnect() S.conn = nil end
+			if S.track then
+				pcall(function() S.track:Stop() S.track:Destroy() end)
+				S.track = nil
+			end
+			local char = LocalPlayer.Character
+			if char then
+				local hum = char:FindFirstChildOfClass("Humanoid")
+				local hrp = char:FindFirstChild("HumanoidRootPart")
+				if hum then
+					hum.PlatformStand = false
+					hum.AutoRotate = true
+					hum.Sit = false
+				end
+				if hrp then
+					hrp.Velocity = Vector3.zero
+					hrp.RotVelocity = Vector3.zero
+				end
+				for _, part in ipairs(char:GetDescendants()) do
+					if part:IsA("BasePart") then
+						part.Massless = false
+						part.CanCollide = true
+					end
+				end
+			end
+		end
+
+		Tab:Toggle({
+			Title = "Backpack",
+			Desc = "Ride on the selected target's back.",
+			Value = false,
+			Callback = function(state)
+				stop()
+				if not state then return end
+				local target = getTarget()
+				if not target or not target.Character then
+					notifyMsg("Troll", "❌ No target selected", "circle-alert", 3)
+					return
+				end
+				local char = LocalPlayer.Character
+				local hum = char and char:FindFirstChildOfClass("Humanoid")
+				local animator = ensureAnimator(hum)
+				local isR6 = hum and hum.RigType == Enum.HumanoidRigType.R6
+
+				S.on = true
+				if hum then
+					if isR6 then
+						hum.PlatformStand = false
+						hum.Sit = true
+					else
+						hum.PlatformStand = true
+					end
+					hum.AutoRotate = false
+				end
+
+				if animator and not isR6 then
+					pcall(function()
+						local a = Instance.new("Animation")
+						a.AnimationId = "rbxassetid://2506281703"
+						S.track = animator:LoadAnimation(a)
+						S.track.Priority = Enum.AnimationPriority.Action4
+						S.track.Looped = true
+						S.track:Play()
+					end)
+				end
+
+				notifyMsg("Troll", string.format("🎒 Carrying: %s", target.DisplayName), "info", 3)
+				S.conn = RunService.Heartbeat:Connect(function()
+					if not S.on or (Running ~= nil and not Running) then return end
+					local myChar = LocalPlayer.Character
+					local myRoot = myChar and myChar:FindFirstChild("HumanoidRootPart")
+					local myHum = myChar and myChar:FindFirstChildOfClass("Humanoid")
+					local tp = getTarget()
+					local torso = tp and tp.Character and getTorso(tp.Character)
+					if not myRoot or not torso then return end
+
+					if isR6 then
+						if myHum then
+							myHum.Sit = true
+							myHum.AutoRotate = false
+						end
+						local lv = torso.CFrame.LookVector
+						local flat = Vector3.new(lv.X, 0, lv.Z)
+						if flat.Magnitude < 0.001 then flat = Vector3.new(0, 0, -1) end
+						local unit = flat.Unit
+						local pos = torso.Position - unit * 1
+						myRoot.CFrame = CFrame.lookAt(pos, pos + unit)
+						myRoot.AssemblyLinearVelocity = Vector3.zero
+						myRoot.AssemblyAngularVelocity = Vector3.zero
+					else
+						for _, part in ipairs(myChar:GetDescendants()) do
+							if part:IsA("BasePart") then
+								part.Massless = true
+								part.CanCollide = false
+								part.Velocity = Vector3.zero
+								part.RotVelocity = Vector3.zero
+							end
+						end
+						if myHum then
+							myHum.PlatformStand = true
+							myHum.AutoRotate = false
+						end
+						myRoot.Velocity = Vector3.zero
+						myRoot.CFrame = torso.CFrame * CFrame.new(0, 0.2, 1.2) * CFrame.Angles(0, math.pi, 0)
+					end
+				end)
+			end
+		})
+		Track({ Disconnect = stop })
+	end
+
+	-- 7. Carry
+	do
+		Tab:Section({ Title = "Carry" })
+		local S = { on = false, yOffset = -7, holdUp = false, holdDown = false, hbConn = nil, adjConn = nil, gui = nil }
+
+		local function destroyUi()
+			S.holdUp = false
+			S.holdDown = false
+			if S.adjConn then S.adjConn:Disconnect() S.adjConn = nil end
+			if S.gui then S.gui:Destroy() S.gui = nil end
+		end
+
+		local function makeControls()
+			destroyUi()
+			local sg = Instance.new("ScreenGui")
+			sg.Name = "TrollCarryUI"
+			sg.ResetOnSpawn = false
+			pcall(function() sg.Parent = CoreGui end)
+			if not sg.Parent then sg.Parent = LocalPlayer:WaitForChild("PlayerGui") end
+			S.gui = sg
+
+			local frame = Instance.new("Frame")
+			frame.Size = UDim2.new(0, 65, 0, 140)
+			frame.Position = UDim2.new(1, -85, 0.5, -70)
+			frame.BackgroundTransparency = 1
+			frame.Parent = sg
+
+			local upBtn = Instance.new("TextButton")
+			upBtn.Size = UDim2.new(1, 0, 0.5, -5)
+			upBtn.Text = "🔼"
+			upBtn.TextScaled = true
+			upBtn.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+			upBtn.BackgroundTransparency = 0.2
+			upBtn.TextColor3 = Color3.new(1, 1, 1)
+			upBtn.Parent = frame
+
+			local dnBtn = Instance.new("TextButton")
+			dnBtn.Size = UDim2.new(1, 0, 0.5, -5)
+			dnBtn.Position = UDim2.new(0, 0, 0.5, 5)
+			dnBtn.Text = "🔽"
+			dnBtn.TextScaled = true
+			dnBtn.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+			dnBtn.BackgroundTransparency = 0.2
+			dnBtn.TextColor3 = Color3.new(1, 1, 1)
+			dnBtn.Parent = frame
+
+			upBtn.MouseButton1Down:Connect(function() S.holdUp = true end)
+			upBtn.MouseButton1Up:Connect(function() S.holdUp = false end)
+			upBtn.MouseLeave:Connect(function() S.holdUp = false end)
+			dnBtn.MouseButton1Down:Connect(function() S.holdDown = true end)
+			dnBtn.MouseButton1Up:Connect(function() S.holdDown = false end)
+			dnBtn.MouseLeave:Connect(function() S.holdDown = false end)
+
+			S.adjConn = RunService.RenderStepped:Connect(function()
+				if S.holdUp then S.yOffset = S.yOffset + 0.5 end
+				if S.holdDown then S.yOffset = S.yOffset - 0.5 end
+			end)
+		end
+
+		local function stop()
+			S.on = false
+			if S.hbConn then S.hbConn:Disconnect() S.hbConn = nil end
+			destroyUi()
+			local char = LocalPlayer.Character
+			if char then
+				local hum = char:FindFirstChildOfClass("Humanoid")
+				local hrp = char:FindFirstChild("HumanoidRootPart")
+				if hum then hum.PlatformStand = false end
+				if hrp then
+					hrp.Velocity = Vector3.zero
+					hrp.RotVelocity = Vector3.zero
+					hrp.CFrame = hrp.CFrame * CFrame.Angles(math.rad(-90), 0, 0)
+				end
+				for _, part in ipairs(char:GetDescendants()) do
+					if part:IsA("BasePart") then
+						part.Massless = false
+						part.CanCollide = true
+					end
+				end
+			end
+		end
+
+		Tab:Toggle({
+			Title = "Carry",
+			Desc = "Carry the selected target with on-screen height buttons.",
+			Value = false,
+			Callback = function(state)
+				stop()
+				if not state then return end
+				local target = getTarget()
+				if not target or not target.Character then
+					notifyMsg("Troll", "❌ No target selected", "circle-alert", 3)
+					return
+				end
+				local char = LocalPlayer.Character
+				local hum = char and char:FindFirstChildOfClass("Humanoid")
+				if not char or not hum then return end
+
+				S.on = true
+				S.yOffset = -7
+				hum.PlatformStand = true
+				makeControls()
+				notifyMsg("Troll", "🤗 Carry ON (use buttons to adjust height)", "info", 3)
+
+				S.hbConn = RunService.Heartbeat:Connect(function()
+					if not S.on or (Running ~= nil and not Running) then return end
+					local tp = getTarget()
+					local tRoot = tp and tp.Character and tp.Character:FindFirstChild("HumanoidRootPart")
+					local myChar = LocalPlayer.Character
+					local myRoot = myChar and myChar:FindFirstChild("HumanoidRootPart")
+					local myHum = myChar and myChar:FindFirstChildOfClass("Humanoid")
+					if not (tRoot and myRoot and myHum) then return end
+
+					for _, part in ipairs(myChar:GetDescendants()) do
+						if part:IsA("BasePart") then
+							part.CanCollide = (part.Name == "HumanoidRootPart" or part.Name == "Torso" or part.Name == "UpperTorso")
+							part.Massless = true
+						end
+					end
+
+					if (tRoot.AssemblyLinearVelocity or tRoot.Velocity).Y < -40 and S.yOffset > -7 then
+						S.yOffset = -7
+					end
+
+					myRoot.CFrame = CFrame.new(tRoot.Position.X, tRoot.Position.Y + S.yOffset, tRoot.Position.Z)
+						* CFrame.Angles(math.rad(90), 0, 0)
+					myRoot.Velocity = Vector3.new(0, 15, 0)
+					myRoot.RotVelocity = Vector3.zero
+				end)
+			end
+		})
+		Track({ Disconnect = stop })
+	end
+
+	-- Shared helper for R15/LowerTorso offset-lock Troll actions
+	local function offsetLockSection(secTitle, toggleTitle, toggleDesc, animId, offsetCf, speed, useMidHeight)
+		Tab:Section({ Title = secTitle })
+		local S = { on = false, conn = nil, track = nil }
+
+		local function stop()
+			S.on = false
+			if S.conn then S.conn:Disconnect() S.conn = nil end
+			if S.track then pcall(function() S.track:Stop() end) S.track = nil end
+			local hum = LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+			if hum then pcall(function() hum.PlatformStand = false end) end
+		end
+
+		local function startAnim()
+			local char = LocalPlayer.Character
+			local hum = char and char:FindFirstChildOfClass("Humanoid")
+			local animator = ensureAnimator(hum)
+			if not animator then return end
+			local a = Instance.new("Animation")
+			a.AnimationId = animId
+			local tr = animator:LoadAnimation(a)
+			tr.Priority = Enum.AnimationPriority.Action4
+			tr:Play()
+			tr:AdjustSpeed(speed or 1.5)
+			S.track = tr
+		end
+
+		Tab:Toggle({
+			Title = toggleTitle,
+			Desc = toggleDesc,
+			Value = false,
+			Callback = function(state)
+				stop()
+				if not state then return end
+				local char = LocalPlayer.Character
+				local hum = char and char:FindFirstChildOfClass("Humanoid")
+				if not hasLowerTorso(char) then
+					notifyMsg("Troll", "Your character must be R15 to use this feature", "circle-alert", 3)
+					return
+				end
+				local target = getTarget()
+				if not target or not target.Character then
+					notifyMsg("Troll", "❌ No target selected", "circle-alert", 3)
+					return
+				end
+
+				S.on = true
+				if hum then pcall(function() hum.PlatformStand = false end) end
+				startAnim()
+
+				S.conn = RunService.Heartbeat:Connect(function()
+					if not S.on or (Running ~= nil and not Running) then return end
+					local tp = getTarget()
+					local tChar = tp and tp.Character
+					local myChar = LocalPlayer.Character
+					local myRoot = getRoot(myChar)
+					local tRoot = tChar and tChar:FindFirstChild("HumanoidRootPart")
+					if not (myRoot and tRoot) then return end
+
+					local rel = tRoot.CFrame * offsetCf
+					local yPos = tRoot.Position.Y
+					if useMidHeight then
+						local myHum = myChar and myChar:FindFirstChildOfClass("Humanoid")
+						local tHum = tChar and tChar:FindFirstChildOfClass("Humanoid")
+						local hip = (tHum and tHum.HipHeight or 2)
+						local bot = tRoot.Position.Y - hip - (tRoot.Size.Y / 2)
+						local head = tChar:FindFirstChild("Head")
+						local top = head and (head.Position.Y + head.Size.Y / 2) or (bot + 5)
+						local mid = (bot + top) / 2
+						local myHip = (myHum and myHum.HipHeight or 2)
+						yPos = mid + (myHip + myRoot.Size.Y / 2)
+					end
+
+					local dest = Vector3.new(rel.Position.X, yPos, rel.Position.Z)
+					local look = Vector3.new(dest.X - tRoot.Position.X, 0, dest.Z - tRoot.Position.Z)
+					if look.Magnitude <= 0.1 then
+						local lv = tRoot.CFrame.LookVector
+						look = Vector3.new(-lv.X, 0, -lv.Z)
+						if look.Magnitude <= 0.1 then look = Vector3.new(0, 0, -1) end
+					end
+
+					myRoot.CFrame = CFrame.new(dest, dest + look)
+					myRoot.Velocity = Vector3.zero
+					myRoot.RotVelocity = Vector3.zero
+
+					if S.track and not S.track.IsPlaying then
+						pcall(function() S.track:Play() S.track:AdjustSpeed(speed or 1.5) end)
+					end
+				end)
+			end
+		})
+		Track({ Disconnect = stop })
+	end
+
+	-- 8. Whip Target
+	offsetLockSection("Whip Target", "🐎 Whip Target", "Whip the selected target (R15).", "rbxassetid://86151037747413", CFrame.new(0, 0, 3), 1.5, false)
+
+	-- 9. Punch Target
+	do
+		Tab:Section({ Title = "Punch Target" })
+		local S = { on = false, conn = nil, track = nil }
+
+		local function stop()
+			S.on = false
+			if S.conn then S.conn:Disconnect() S.conn = nil end
+			if S.track then pcall(function() S.track:Stop() end) S.track = nil end
+			local hum = LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+			if hum then pcall(function() hum.PlatformStand = false end) end
+		end
+
+		Tab:Toggle({
+			Title = "👊 Punch Target",
+			Desc = "Punch the selected target.",
+			Value = false,
+			Callback = function(state)
+				stop()
+				if not state then return end
+				local target = getTarget()
+				if not target or not target.Character then
+					notifyMsg("Troll", "❌ No target selected", "circle-alert", 3)
+					return
+				end
+				local char = LocalPlayer.Character
+				local hum = char and char:FindFirstChildOfClass("Humanoid")
+				local animator = ensureAnimator(hum)
+				if not (char and hum and animator) then return end
+
+				S.on = true
+				pcall(function() hum.PlatformStand = false end)
+				local a = Instance.new("Animation")
+				a.AnimationId = isR15(char) and "rbxassetid://99593375638616" or "rbxassetid://126753849"
+				S.track = animator:LoadAnimation(a)
+				S.track.Priority = Enum.AnimationPriority.Action4
+				S.track:Play()
+				S.track:AdjustSpeed(1.5)
+
+				S.conn = RunService.Heartbeat:Connect(function()
+					if not S.on or (Running ~= nil and not Running) then return end
+					local tp = getTarget()
+					local tRoot = tp and tp.Character and tp.Character:FindFirstChild("HumanoidRootPart")
+					local myRoot = getRoot(LocalPlayer.Character)
+					if not (tRoot and myRoot) then return end
+
+					local rel = tRoot.CFrame * CFrame.new(0, 0, -2.5)
+					local dest = Vector3.new(rel.Position.X, tRoot.Position.Y, rel.Position.Z)
+					myRoot.CFrame = (tRoot.Position - dest).Magnitude > 0.1
+						and CFrame.new(dest, tRoot.Position)
+						or (CFrame.new(dest) * (tRoot.CFrame - tRoot.CFrame.Position))
+					myRoot.Velocity = Vector3.zero
+					myRoot.RotVelocity = Vector3.zero
+
+					if S.track and not S.track.IsPlaying then
+						pcall(function() S.track:Play() S.track:AdjustSpeed(1.5) end)
+					end
+				end)
+			end
+		})
+		Track({ Disconnect = stop })
+	end
+
+	-- 10. Poop on Target
+	offsetLockSection("Poop on Target", "💩 Poop on Target", "Poop on the selected target (R15).", "rbxassetid://121561448415799", CFrame.new(0, 0, -2), 1.5, true)
+end)()
 
 -- ZM SPAMMER TAB (inside a function so the script stays under Lua's local limit)
 ;(function()
