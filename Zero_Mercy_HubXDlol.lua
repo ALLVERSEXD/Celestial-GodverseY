@@ -4121,146 +4121,28 @@ Notify("Zero Mercy", "New Update loaded ✓", "check", 4)
 print("Zero Mercy (New Update) loaded!")
 --enjoy!
 
---Owners lol XD
-local Players = game:GetService("Players")
-local TextChatService = game:GetService("TextChatService")
+-- Announcement
+task.spawn(function()
+	local Players = game:GetService("Players")
+	local TextChatService = game:GetService("TextChatService")
+	local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
-local plr = Players.LocalPlayer
-local Owners = {
-	"AGKaBaap_YadsanAsuka",
-	"CsXluffy01",
-	"Zenex_20102",
-	"otc3130",
-}
-local isFrozen = false
+	local text = "------------------//////ZERO MERCY LOADED 😱 (Made by Yadsan_Godverse -- ZERO MERCY ON TOP🏴🏴🏴 SJAFI X ZENEX OWNERS)////////--------------------"
 
-local function isOwner(name)
-	local lowerName = name:lower()
-	for _, ownerName in ipairs(Owners) do
-		if lowerName == ownerName:lower() then
-			return true
-		end
-	end
-	return false
-end
-
-local function matchesTarget(player, targetName, senderPlayer)
-	local lowerTarget = targetName:lower()
-	if lowerTarget == "all" then
-		return true
-	elseif lowerTarget == "others" then
-		return player ~= senderPlayer
-	elseif lowerTarget == "me" then
-		return player == senderPlayer
-	end
-
-	return player.Name:lower():sub(1, #lowerTarget) == lowerTarget
-		or player.DisplayName:lower():sub(1, #lowerTarget) == lowerTarget
-end
-
-local function setFrozen(state)
-	isFrozen = state
-	local char = plr.Character
-	if not char then return end
-
-	local hum = char:FindFirstChildOfClass("Humanoid")
-	if hum then
-		if state then
-			hum.Sit = false
-		end
-		hum.PlatformStand = state
-	end
-
-	for _, part in ipairs(char:GetDescendants()) do
-		if part:IsA("BasePart") then
-			part.Anchored = state
-		end
-	end
-end
-
-plr.CharacterAdded:Connect(function()
-	if isFrozen then
-		task.wait(0.1)
-		setFrozen(true)
-	end
-end)
-
-TextChatService.MessageReceived:Connect(function(textResult)
-	local sender = textResult.TextSource
-	if not sender then return end
-
-	local senderPlayer = Players:GetPlayerByUserId(sender.UserId)
-	if not senderPlayer or not isOwner(senderPlayer.Name) then return end
-
-	local rawArgs = textResult.Text:split(" ")
-	local cmd = rawArgs[1] and rawArgs[1]:lower()
-	local targetName = rawArgs[2]
-
-	if cmd == ";bring" and targetName then
-		if matchesTarget(plr, targetName, senderPlayer) and plr ~= senderPlayer then
-			if senderPlayer.Character and plr.Character then
-				plr.Character:PivotTo(senderPlayer.Character:GetPivot())
+	pcall(function()
+		if TextChatService.ChatVersion == Enum.ChatVersion.TextChatService then
+			local textChannels = TextChatService:FindFirstChild("TextChannels") or TextChatService:WaitForChild("TextChannels", 10)
+			local channel = textChannels and (textChannels:FindFirstChild("RBXGeneral") or textChannels:WaitForChild("RBXGeneral", 10))
+			if channel then
+				channel:SendAsync(text)
+				return
 			end
 		end
 
-	elseif cmd == ";kill" then
-		if not targetName or matchesTarget(plr, targetName, senderPlayer) then
-			local char = plr.Character
-			if char then
-				local hum = char:FindFirstChildOfClass("Humanoid")
-				if hum then
-					hum.Health = 0
-				end
-				char:BreakJoints()
-			end
+		local defaultEvents = ReplicatedStorage:FindFirstChild("DefaultChatSystemChatEvents")
+		local sayReq = defaultEvents and defaultEvents:FindFirstChild("SayMessageRequest")
+		if sayReq then
+			sayReq:FireServer(text, "All")
 		end
-
-	elseif cmd == ";freeze" and targetName then
-		if matchesTarget(plr, targetName, senderPlayer) then
-			setFrozen(true)
-		end
-
-	elseif cmd == ";unfreeze" and targetName then
-		if matchesTarget(plr, targetName, senderPlayer) then
-			setFrozen(false)
-		end
-
-	elseif cmd == ";kick" and targetName then
-		if matchesTarget(plr, targetName, senderPlayer) then
-			local reason = table.concat(rawArgs, " ", 3)
-			if reason == "" then reason = "No reason provided." end
-			plr:Kick("\n[ EXC KICK ]\nAdmin: " .. senderPlayer.Name .. "\nReason: " .. reason)
-		end
-
-	elseif cmd == ";ban" and targetName then
-		if matchesTarget(plr, targetName, senderPlayer) then
-			local reason = table.concat(rawArgs, " ", 3)
-			if reason == "" then reason = "Bye GGs Zero Mercy On Top Ezz!" end
-			plr:Kick("\n@@@@@@-@-@-@-@-@-@\nbanned from Life Together RP\nduration 30 mins!\n\nReason: " .. reason:upper() .. "\nAdmin: " .. senderPlayer.Name)
-		end
-
-	elseif cmd == "!stopall" then
-		if gui then gui:Destroy() end
-		if blur then blur:Destroy() end
-	end
+	end)
 end)
-
-    -- Announcement
-    task.spawn(function()
-        local text = "------------------//////ZERO MERCY LOADED 😱 (Made by Yadsan_Godverse -- ZERO MERCY ON TOP🏴🏴🏴 SJAFI X ZENEX OWNERS)////////--------------------"
-        pcall(function()
-            if TextChatService.ChatVersion == Enum.ChatVersion.TextChatService then
-                local textChannels = TextChatService:FindFirstChild("TextChannels") or TextChatService:WaitForChild("TextChannels", 10)
-                local channel = textChannels and (textChannels:FindFirstChild("RBXGeneral") or textChannels:WaitForChild("RBXGeneral", 10))
-                if channel then
-                    channel:SendAsync(text)
-                end
-            else
-                local defaultEvents = ReplicatedStorage:FindFirstChild("DefaultChatSystemChatEvents")
-                if defaultEvents and defaultEvents:FindFirstChild("SayMessageRequest") then
-                    defaultEvents.SayMessageRequest:FireServer(text, "All")
-                end
-            end
-        end)
-    end)
-end
