@@ -2840,7 +2840,116 @@ end)()
 		})
 		Track({ Disconnect = function() P2.on = false end })
 	end
-end)()
+	
+	-- 100+ ROAST Spammer
+	do
+		Tab:Section({ Title = "Zero Mercy Spammer (100+ ROAST)" })
+		local R100 = {
+			on = false,
+			target = "",
+			delay = 2,
+			style = "_",
+			announced = false,
+		}
+
+		Tab:Input({ Title = "Target Name", Placeholder = "Enter Name...", Callback = function(v) R100.target = v or "" end })
+		Tab:Input({ Title = "Delay (sec)", Placeholder = "2", Value = "2", Callback = function(v) R100.delay = tonumber(v) or 2 end })
+		Tab:Input({ Title = "Line Style", Placeholder = "_ @ # + ~", Value = "_", Callback = function(v) R100.style = (v and v ~= "") and v or "_" end })
+		Tab:Toggle({
+			Title = "100+ ROAST Spammer",
+			Desc = "Starts/stops Zero Mercy 100+ ROAST spam.",
+			Value = false,
+			Callback = function(state)
+				R100.on = state
+				if not state then return end
+				if R100.target == "" then
+					if Notify then Notify("Zero Mercy", "Enter a target name first", "info", 3) end
+					R100.on = false
+					return
+				end
+				if not R100.announced then
+					R100.announced = true
+					playAlertSound()
+					task.spawn(function()
+						local v1 = getRawOrDisplayName()
+						local v2 = randEmoji()
+						local v3 = string.rep("_", 153)
+						sendChat("SPAMMER BY " .. v1 .. " " .. v2 .. " " .. v3 .. " " .. v1 .. " SPAM LOADING....")
+					end)
+				end
+				task.spawn(function()
+					while R100.on and (Running == nil or Running) do
+						local v1 = getRawOrDisplayName()
+						local list = buildPatternList(v1)
+						for _, item in pairs(list) do
+							if not R100.on or (Running ~= nil and not Running) then break end
+							local v5 = "SCRIPT BY " .. v1 .. " " .. randEmoji()
+							local v6 = " [ " .. R100.target .. " ] " .. item
+							local v7 = 195 - (#v5 + #v6 + 2)
+							if v7 < 0 then v7 = 0 end
+							local str = ""
+							while #str + #R100.style <= v7 do
+								str = str .. R100.style
+							end
+							sendChat(v5 .. "\n" .. str .. "\n" .. v6)
+							task.wait(R100.delay)
+						end
+					end
+					R100.on = false
+				end)
+			end
+		})
+		Track({ Disconnect = function() R100.on = false end })
+	end
+
+	-- MINI ROASTER Spammer
+	do
+		Tab:Section({ Title = "Zero Mercy Spammer (MINI ROASTER)" })
+		local MR = {
+			on = false,
+			target = "",
+			delay = 2,
+			announced = false,
+		}
+
+		Tab:Input({ Title = "Target Name", Placeholder = "Enter Name...", Callback = function(v) MR.target = v or "" end })
+		Tab:Input({ Title = "Delay (sec)", Placeholder = "2", Value = "2", Callback = function(v) MR.delay = tonumber(v) or 2 end })
+		Tab:Toggle({
+			Title = "MINI ROASTER Spammer",
+			Desc = "Starts/stops Zero Mercy MINI ROASTER spam.",
+			Value = false,
+			Callback = function(state)
+				MR.on = state
+				if not state then return end
+				if MR.target == "" then
+					if Notify then Notify("Zero Mercy", "Enter a target name first", "info", 3) end
+					MR.on = false
+					return
+				end
+				if not MR.announced then
+					MR.announced = true
+					playAlertSound()
+					task.spawn(function()
+						local v1 = getRawOrDisplayName()
+						local v2 = string.rep("_", 153)
+						sendChat("ROASTER BY " .. v1 .. " 👑 " .. v2 .. " " .. v1 .. " SPAM LOADING....")
+					end)
+				end
+				task.spawn(function()
+					while MR.on and (Running == nil or Running) do
+						local v1 = getRawOrDisplayName()
+						local list = buildPatternList(v1)
+						local pick = list[math.random(1, #list)]
+						sendChat(MR.target .. " " .. pick)
+						task.wait(MR.delay)
+					end
+					MR.on = false
+				end)
+			end
+		})
+		Track({ Disconnect = function() MR.on = false end })
+	end
+	end)()
 
 pcall(function()
 	Config:Load()
