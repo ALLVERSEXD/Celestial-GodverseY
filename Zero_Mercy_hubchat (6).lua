@@ -2411,7 +2411,803 @@ end)()
 end)()
 
 Window:Tab({ Title = "Troll", Icon = "smile" })
-Window:Tab({ Title = "ZM Spammer", Icon = "message-square" })
+
+-- ZM SPAMMER TAB (inside a function so the script stays under Lua's local limit)
+;(function()
+	local Tab = Window:Tab({ Title = "Zm Spammer", Icon = "message-square" })
+
+	local Players = game:GetService("Players")
+	local TextChatService = game:GetService("TextChatService")
+	local SoundService = game:GetService("SoundService")
+	local ReplicatedStorage = game:GetService("ReplicatedStorage")
+	local LocalPlayer = Players.LocalPlayer
+
+	local customName = (_G.CustomName and tostring(_G.CustomName) ~= "") and tostring(_G.CustomName) or nil
+	local function getTagName()
+		if customName and customName ~= "" then
+			return customName
+		end
+		if _G.CustomName and tostring(_G.CustomName) ~= "" then
+			return tostring(_G.CustomName)
+		end
+		return LocalPlayer.DisplayName:upper()
+	end
+
+	local function getRawOrDisplayName()
+		if customName and customName ~= "" then
+			return customName
+		end
+		if _G.CustomName and tostring(_G.CustomName) ~= "" then
+			return tostring(_G.CustomName)
+		end
+		return LocalPlayer.DisplayName
+	end
+
+	local emojis = { "👑", "🔥", "💀", "😛😎", "😎", "🖤", "🤍" }
+	local function randEmoji()
+		return emojis[math.random(1, #emojis)]
+	end
+
+	local function sendChat(msg)
+		if not msg or msg == "" then return end
+		local clipped = string.sub(tostring(msg), 1, 190)
+		pcall(function()
+			if TextChatService.ChatVersion == Enum.ChatVersion.TextChatService then
+				local channels = TextChatService:FindFirstChild("TextChannels")
+				local rbxGeneral = channels and channels:FindFirstChild("RBXGeneral")
+				if rbxGeneral then
+					rbxGeneral:SendAsync(clipped)
+					return
+				end
+			end
+			local events = ReplicatedStorage:FindFirstChild("DefaultChatSystemChatEvents")
+			local sayReq = events and events:FindFirstChild("SayMessageRequest")
+			if sayReq then
+				sayReq:FireServer(clipped, "All")
+			end
+		end)
+	end
+
+	local function playAlertSound()
+		task.spawn(function()
+			pcall(function()
+				local sound = Instance.new("Sound")
+				sound.SoundId = "rbxassetid://18667264971"
+				sound.Volume = 1
+				sound.Parent = SoundService
+				sound:Play()
+				sound.Ended:Once(function()
+					sound:Destroy()
+				end)
+			end)
+		end)
+	end
+
+	local function sendLoadingBanner(suffixText)
+		task.spawn(function()
+			local v1 = getTagName()
+			local v2 = randEmoji()
+			local v3 = "SPAMMER BY " .. v1 .. " " .. v2 .. " "
+			local v4 = " " .. v1 .. " " .. suffixText
+			local v5 = 190 - (#v3 + #v4)
+			if v5 < 5 then v5 = 5 end
+			sendChat(v3 .. string.rep("_", v5) .. v4)
+		end)
+	end
+
+	local function buildPatternList(v1)
+		local list = {
+			"TMX MEH HALWA 🍮",
+			"TMX MEH MULI 🥕",
+			"TMX MEH GAJAR 🥕",
+			"TMX MEH TINDA 🍈",
+			"TMX MEH KARELA 🥒",
+			"TMX MEH PYAAZ 🧅",
+			"TMX MEH GOBHI 🥦",
+			"TMX MEH NIMBU 🍋",
+			"TMX MEH AAG 🔥",
+			"TMX MEH PAANI 💧",
+			"TMX MEH BARAF ❄️",
+			"TMX MEH DHUA 💨",
+			"TMX MEH BADAL ☁️",
+			"TMX MEH BAARISH 🌧️",
+			"TMX MEH BIJLI ⚡",
+			"TMX MEH SURAJ ☀️",
+			"TMX MEH TARA ⭐",
+			"TMX MEH CHAND 🌙",
+			"TMX MEH AASMAN 🌌",
+			"TMX MEH MITTI 🪨",
+			"TMX MEH PATHAR 🪨",
+			"TMX MEH KANTA 🌵",
+			"TMX MEH PHOOL 🌸",
+			"TMX MEH GHAAS 🌱",
+			"TMX MEH JUNGLE 🌳",
+			"TMX MEH PED 🌲",
+			"TMX MEH LAKDI 🪵",
+			"TMX MEH LOHA ⛓️",
+			"TMX MEH SONA 🏆",
+			"TMX MEH CHANDI 🥈",
+			"TMX MEH HEERA 💎",
+			"TMX MEH KATHI 🪑",
+			"TMX MEH MEZ 🪑",
+			"TMX MEH ALMARI 🗄️",
+			"TMX MEH DABBA 📦",
+			"TMX MEH THAILI 🛍️",
+			"TMX MEH BOTAL 🍼",
+			"TMX MEH GLASS 🥃",
+			"TMX MEH THALI 🍽️",
+			"TMX MEH KATORA 🥣",
+			"TMX MEH CHAMMACH 🥄",
+			"TMX MEH FIRE 🔥",
+			"FYTER BNEGA?🤣",
+			"BCHE " .. v1 .. " ON TOP👑",
+			"TMX MEH ROCKET 🚀",
+			"TMX MEH ELECTRICITY ⚡",
+			"TMX MEH SURF 😆",
+			"LEAVE MARDE 🤣",
+			v1 .. " PAPA ON TOP BOL 🔥",
+			"TMX MEH BOOK 📚",
+			"PIL GYA ITNI JALDI 🤣",
+			"ITNA LALLU FYTER🤧",
+			"CVR BYE BACCHA👑",
+			"TMX MEH HALWA 🍮",
+			"TMX MEH KARELA 🥒",
+			"TMX MEH MULI 🥕",
+			"TMX MEH BATATA 🥔",
+			"TMX MEH PYAAZ 🧅",
+			"TMX MEH GOBHI 🥦",
+			"TMX MEH TINDA 🍈",
+			"TMX MEH GAJAR 🥕",
+			"TMX MEH NIMBU 🍋",
+			"TMX MEH MIRCHI 🌶️",
+			"TMX MEH ADRAK 🥔",
+			"TMX MEH LASUN 🧄",
+			"TMX MEH DAHI 🥛",
+			"TMX MEH LASSI 🥛",
+			"TMX MEH KHEER 🥣",
+			"TMX MEH BISCUIT 🍪",
+			"TMX MEH CHAI ☕",
+			"TMX MEH COFFEE ☕",
+			"TMX MEH JUICE 🍹",
+			"TMX MEH SAMOSA 🥟",
+			"TMX MEH PAKORA 🍤",
+			"TMX MEH CHUTNEY 🍯",
+			"TMX MEH ACHAR 🥒",
+			"TMX MEH PAPAD 🥞",
+			"TMX MEH ROTI 🍞",
+			"TMX MEH CHAWAL 🍚",
+			"TMX MEH DAL 🥣",
+			"TMX MEH PANEER 🧀",
+			"TMX MEH PETROLEUM",
+			"DFFN?😔",
+			"TMX MEH HELICOPTER",
+			"TMX MEH QUANTUM",
+			"TMX MEH ENTROPY",
+			"TMX MEH EVOLUTION",
+			"TMX MEH DNA",
+			"TMX MEH NEURON",
+			"TMX MEH PHOTOSYNTHESIS",
+			"TMX MEH BLACK HOLE",
+			"TMX MEH RELATIVITY",
+			"TMX MEH OXIDATION",
+			"TMX MEH FUSION",
+			"TMX MEH FISSION",
+			"TMX MEH GENETICS",
+			"TMX MEH MITOCHONDRIA",
+			"TMX MEH CELL",
+			"TMX MEH ATOM",
+			"TMX MEH MOLECULE",
+			"TMX MEH PROTON",
+			"TMX MEH NEUTRON",
+			"TMX MEH ELECTRON",
+			"TMX MEH PHOTON",
+			"TMX MEH WAVE FUNCTION",
+			"TMX MEH BIG BANG",
+			"TMX MEH DARK MATTER",
+			"TMX MEH DARK ENERGY",
+			"TMX MEH SUPERNOVA",
+			"TMX MEH NEUTRON STAR",
+			"TMX MEH QUASAR",
+			"TMX MEH HYPERSONIC",
+			"TMX MEH THERMODYNAMICS",
+			"TMX MEH DOOR",
+			"TMX MEH HONEY",
+			"TMX MEH TOY",
+			"TMX MEH AIR",
+			"TMX MEH BAG",
+			"TMX MEH AIR CONDITIONER",
+			"TMX MEH REMOTE",
+			"TMX MEH TABLE",
+			"TMX MEH TV",
+			"TMX MEH CAR",
+			"TMX MEH TYRE",
+			"TMX MEH SHOES",
+			"TMX MEH WIFI",
+			"TMX MEH CHASHMA",
+			"TMX MEH EARPHONE",
+			"TMX MEH DIO",
+			"TMX MEH SUZUKI ACCESS 125",
+			"TMX MEH PERFUME",
+			"TMX MEH SCREEN",
+			"TMX MEH PANIPURI",
+			"TMX MEH PILLOW",
+			"TMX MEH FAN",
+			"TMX MEH BAR",
+			"TMX MEH HOSTEL",
+			"BHAG JA BACHE",
+			"TMX MEH DINO",
+			"TMX MEH MAJDOOR",
+			"TMX MEH SCRIPT",
+			"TMX MEH TREE🌴",
+			"TMX MEH CLIP",
+			"TMX ALLU",
+		}
+
+		local onTop = v1 .. " ON TOP👑"
+		local useSp = "USE " .. v1 .. " SPAMMER👑"
+
+		list[145] = "TMX MEH GOAT"
+		list[146] = "TMX MEH BLAZE"
+		list[147] = "TMX MEH SALT"
+		list[148] = "TMX MEH ROD"
+		list[149] = "TMX MEH UNIVERSE"
+		list[150] = "TMX MEH SOFA"
+		list[151] = "TMX MEH KEYBOARD"
+		list[152] = "TMX MEH SNIPER"
+		list[153] = onTop
+		list[154] = "TMX MEH CHUHA 🐀"
+		list[155] = "TMX MEH BILLI 🐈"
+		list[156] = "TMX MEH KUTTA 🐕"
+		list[157] = "TMX MEH GADHA 🫏"
+		list[158] = "TMX MEH SUAR 🐖"
+		list[159] = "TMX MEH MENDAK 🐸"
+		list[160] = "TMX MEH SAANP 🐍"
+		list[161] = "TMX MEH CHIPKALI 🦎"
+		list[162] = "TMX MEH MACHAR 🦟"
+		list[163] = "TMX MEH MAKKHI 🪰"
+		list[164] = "TMX MEH COCKROACH 🪳"
+		list[165] = "TMX MEH BANDAR 🐒"
+		list[166] = "TMX MEH BHALU 🐻"
+		list[167] = "TMX MEH SHER 🦁"
+		list[168] = "TMX MEH HATHI 🐘"
+		list[169] = "TMX MEH OONT 🐪"
+		list[170] = "TMX MEH BAKRI 🐐"
+		list[171] = "TMX MEH MURGA 🐓"
+		list[172] = "TMX MEH BATTAKH 🦆"
+		list[173] = "TMX MEH TOTA 🦜"
+		list[174] = "TMX MEH MONITOR"
+		list[175] = "TMX MEH TABLE"
+		list[176] = "TMX MEH GALAXLY"
+		list[177] = "TMX MEH MUSHROOM"
+		list[178] = "TMX MEH STONE"
+		list[179] = "TMX MEH BOT"
+		list[180] = "TMX MEH TAB"
+		list[181] = "TMX MEH CYLINDER"
+		list[182] = "TMX MEH KING"
+		list[183] = "TMX MEH VOID"
+		list[184] = "TMX MEH REAPER"
+		list[185] = "TMX MEH GOD"
+		list[186] = "TMX MEH MASTER"
+		list[187] = "TMX MEH SCREEN 👻"
+		list[188] = "TMX MEH PANIPURI 👾"
+		list[189] = "TMX MEH BEAST"
+		list[190] = "TMX MEH LEGEND"
+		list[191] = "TMX MEH GHOST"
+		list[192] = "TMX MEH NINJA"
+		list[193] = "TMX MEH STAR"
+		list[194] = "TMX MEH MOON"
+		list[195] = "TMX MEH NEON"
+		list[196] = "TMX MEH OMEGA"
+		list[197] = "TMX MEH STICK"
+		list[198] = "TMX MEH PAPER"
+		list[199] = "TMX MEH STYLE"
+		list[200] = "TMX MEH ALPHA"
+		list[201] = "TMX MEH FISH"
+		list[202] = "TMX MEH VENOM"
+		list[203] = "TMX MEH CHAOS"
+		list[204] = "TMX MEH BUILDING"
+		list[205] = useSp
+		list[206] = "TMX MEH JHADOO 🧹"
+		list[207] = "TMX MEH POCHA 🧼"
+		list[208] = "TMX MEH SABUN 🧼"
+		list[209] = "TMX MEH BUCKET 🪣"
+		list[210] = "TMX MEH LIGHT 💡"
+		list[211] = "TMX MEH FAN 🌀"
+		list[212] = "TMX MEH AC ❄️"
+		list[213] = "TMX MEH HEATER 🔥"
+		list[214] = "TMX MEH SWITCH 🔘"
+		list[215] = "TMX MEH WIRE 🔌"
+		list[216] = "TMX MEH BATTERY 🔋"
+		list[217] = "TMX MEH REMOTE 📺"
+		list[218] = "TMX MEH PHONE 📱"
+		list[219] = "TMX MEH LAPTOP 💻"
+		list[220] = "TMX MEH MOUSE 🖱️"
+		list[221] = "TMX MEH KEYBOARD ⌨️"
+		list[222] = "TMX MEH MIC 🎙️"
+		list[223] = "TMX MEH SPEAKER 📢"
+		list[224] = "TMX MEH CAMERA 📷"
+		list[225] = "TMX MEH LENS 🔭"
+		list[226] = "TMX MEH PAPER 📄"
+		list[227] = "TMX MEH PEN 🖊️"
+		list[228] = "TMX MEH PENCIL ✏️"
+		list[229] = "TMX MEH ERASER 🧼"
+		list[230] = "TMX MEH SCALE 📏"
+		list[231] = "TMX MEH COMPASS 🧭"
+		list[232] = "TMX MEH BAG 🎒"
+		list[233] = "TMX MEH BOTTLE 🍼"
+		list[234] = "TMX MEH SPOON 🥄"
+		list[235] = "TMX MEH PLATE 🍽️"
+		list[236] = "TMX MEH GLASS 🥃"
+		list[237] = "TMX MEH JUG 🏺"
+		list[238] = "TMX MEH TABLE 🪑"
+		list[239] = "TMX MEH CHAIR 🪑"
+		list[240] = "TMX MEH BED 🛏️"
+		list[241] = "TMX MEH PILLOW ☁️"
+		list[242] = "TMX MEH BLANKET 🛌"
+		list[243] = "TMX MEH CURTAIN 🎞️"
+		list[244] = "TMX MEH WINDOW 🪟"
+		list[245] = "TMX MEH DOOR 🚪"
+		list[246] = "TMX MEH WALL 🧱"
+		list[247] = "TMX MEH FLOOR 🧱"
+		list[248] = "TMX MEH ROOF 🏠"
+		list[249] = "TMX MEH GATE ⛩️"
+		list[250] = "TMX MEH ROAD 🛣️"
+		list[251] = "TMX MEH STREET 🏘️"
+		list[252] = "TMX MEH GALI 🏙️"
+		list[253] = "TMX MEH CHOWK ⛲"
+		list[254] = "TMX MEH PARK 🌳"
+		list[255] = "TMX MEH TREE 🌴"
+		list[256] = "TMX MEH FLOWER 🌸"
+		list[257] = "TMX MEH GRASS 🌱"
+		list[258] = "TMX MEH CLOUD ☁️"
+		list[259] = "TMX MEH RAIN 🌧️"
+		list[260] = "TMX MEH SUN ☀️"
+		list[261] = "TMX MEH STAR ⭐"
+		list[262] = "TMX MEH SKY 🌌"
+		list[263] = "TMX MEH EARTH 🌍"
+		list[264] = "TMX MEH MARS 🔴"
+		list[265] = "TMX MEH JUPITER 🪐"
+		list[266] = "TMX MEH BICYCLE 🚲"
+		list[267] = "TMX MEH BIKE 🏍️"
+		list[268] = "TMX MEH CAR 🚗"
+		list[269] = "TMX MEH BUS 🚌"
+		list[270] = "TMX MEH TRUCK 🚚"
+		list[271] = "TMX MEH PLANE ✈️"
+		list[272] = "TMX MEH SHIP 🚢"
+		list[273] = "TMX MEH BOAT 🚤"
+		list[274] = "TMX MEH CYCLE 🚲"
+		list[275] = "TMX MEH RICKSHAW 🛺"
+		list[276] = "TMX MEH AUTO 🛺"
+		list[277] = "TMX MEH TAXI 🚕"
+		list[278] = "TMX MEH HELMET 🪖"
+		list[279] = "TMX MEH ENGINE ⚙️"
+		list[280] = "TMX MEH WHEEL 🎡"
+		list[281] = "TMX MEH HORN 📢"
+		list[282] = "TMX MEH BRAKE 🛑"
+		list[283] = "TMX MEH CLUTCH ⚙️"
+		list[284] = "TMX MEH GEAR ⚙️"
+		list[285] = "TMX MEH FUEL ⛽"
+		list[286] = "TMX MEH PETROL ⛽"
+		list[287] = "TMX MEH DIESEL ⛽"
+		list[288] = "TMX MEH OIL 🛢️"
+		list[289] = "TMX MEH AIR 💨"
+		list[290] = "TMX MEH DUST 💨"
+		list[291] = "TMX MEH SMOKE 🚬"
+		list[292] = "TMX MEH FIRE 🔥"
+		list[293] = "TMX MEH WATER 💧"
+		list[294] = "TMX MEH ICE ❄️"
+		list[295] = "TMX MEH STEAM 💨"
+		list[296] = "TMX MEH GAS 💨"
+		list[297] = "TMX MEH MUD 💩"
+		list[298] = "TMX MEH STONE 🪨"
+		list[299] = "TMX MEH SAND 🏖️"
+		list[300] = "TMX MEH GOLD 🏆"
+		list[301] = "TMX MEH SILVER 🥈"
+		list[302] = "TMX MEH IRON ⛓️"
+		list[303] = "TMX MEH PLASTIC 🧴"
+		list[304] = "TMX MEH GLASS 🥛"
+		list[305] = "TMX MEH WOOD 🪵"
+		list[306] = "TMX MEH COAL ⬛"
+		list[307] = "TMX MEH DIAMOND 💎"
+		list[308] = "TMX MEH PEARL ⚪"
+		list[309] = "TMX MEH RUBY 🔴"
+		list[310] = "TMX MEH EMERALD 🟢"
+		list[311] = "TMX MEH SAPPHIRE 🔵"
+		list[312] = "TMX MEH CRYSTAL 🔮"
+		list[313] = "TMX MEH MAGNET 🧲"
+		list[314] = "TMX MEH MIRROR 🪞"
+		list[315] = "TMX MEH LENS 🔭"
+		list[316] = "TMX MEH PRISM 🌈"
+		list[317] = "TMX MEH SHADOW 👤"
+		list[318] = "TMX MEH ECHO 📢"
+		list[319] = "TMX MEH SOUND 🎵"
+		list[320] = "TMX MEH WAVE 🌊"
+		list[321] = "TMX MEH PULSE 💓"
+
+		return list
+	end
+
+	-- Global Name Input
+	do
+		Tab:Section({ Title = "Zero Mercy Config" })
+		Tab:Input({
+			Title = "Enter Your Name",
+			Desc = "Custom tag name (blank uses DisplayName).",
+			Placeholder = "Enter your name...",
+			Value = customName or "",
+			Callback = function(v)
+				customName = (v and v ~= "") and v or nil
+				_G.CustomName = customName
+			end
+		})
+	end
+
+	-- 3 Target Spammer
+	do
+		Tab:Section({ Title = "Zero Mercy Spammer V1" })
+		local S3 = {
+			on = false,
+			t1 = "",
+			t2 = "",
+			t3 = "",
+			delay = 1.5,
+			style = "@",
+			announced = false,
+		}
+		local pool3 = {
+			"TMX MEH STAR ⭐",
+			"TMX MEH ICE ❄️",
+			"TMX MEH AC ❄️",
+			"TMX MEH AIR 💨",
+			"TMX MEH WIRE 🔌",
+			"TMX MEH MEZ 🪑",
+			"TMX MEH TREE 🌲",
+			"TMX MEH HATHI 🐘",
+			"TMX MEH BAG 🎒",
+			"TMX MEH GOLD 🏆",
+			"TMX MEH JUG 🏺",
+			"TMX MEH TABLE 🪑",
+			"TMX MEH DHUA 💨",
+		}
+		local function format3(a1, a2, a3, a4, a5)
+			local v1 = getTagName()
+			local v2 = "SCRIPT BY " .. v1 .. " " .. randEmoji() .. " > "
+			local v3 = "---- [ " .. a1 .. " ] ---→ " .. a4
+			local v4 = "---- [ " .. a2 .. " ] ---→ " .. a4
+			local v5 = "---- [ " .. a3 .. " ] ---→ " .. a4
+			local v6 = 195 - (#v2 + #v3 + #v4 + #v5 + 8)
+			if v6 < 8 then v6 = 8 end
+			local v7 = math.floor(v6 / 4)
+			if v7 < 2 then v7 = 2 end
+			local str = ""
+			if #a5 > 0 then
+				while #str + #a5 <= v7 do
+					str = str .. a5
+				end
+			end
+			local v8 = v2 .. "\n" .. str .. "\n" .. v3 .. "\n" .. str .. "\n" .. v4 .. "\n" .. str .. "\n" .. v5 .. "\n" .. str
+			if #v8 > 195 then
+				v8 = string.sub(v8, 1, 195)
+			end
+			return v8
+		end
+
+		Tab:Input({ Title = "Target 1", Placeholder = "Name...", Callback = function(v) S3.t1 = v or "" end })
+		Tab:Input({ Title = "Target 2", Placeholder = "Name...", Callback = function(v) S3.t2 = v or "" end })
+		Tab:Input({ Title = "Target 3", Placeholder = "Name...", Callback = function(v) S3.t3 = v or "" end })
+		Tab:Input({ Title = "Delay (sec)", Placeholder = "1.5", Value = "1.5", Callback = function(v) S3.delay = tonumber(v) or 1.5 end })
+		Tab:Input({ Title = "Line Style", Placeholder = "@", Value = "@", Callback = function(v) S3.style = (v and v ~= "") and v or "@" end })
+		Tab:Toggle({
+			Title = "3 Target Spammer",
+			Desc = "Starts/stops Zero Mercy 3 Target spam.",
+			Value = false,
+			Callback = function(state)
+				S3.on = state
+				if not state then return end
+				if not S3.announced then
+					S3.announced = true
+					playAlertSound()
+					sendLoadingBanner("3 TARGET SPAM LOADING....")
+				end
+				task.spawn(function()
+					while S3.on and (Running == nil or Running) do
+						local p1 = S3.t1 ~= "" and S3.t1 or "PLAYER1"
+						local p2 = S3.t2 ~= "" and S3.t2 or "PLAYER2"
+						local p3 = S3.t3 ~= "" and S3.t3 or "PLAYER3"
+						local line = pool3[math.random(1, #pool3)]
+						sendChat(format3(p1, p2, p3, line, S3.style))
+						task.wait(S3.delay)
+					end
+					S3.on = false
+				end)
+			end
+		})
+		Track({ Disconnect = function() S3.on = false end })
+	end
+
+	-- 2 Target Spammer
+	do
+		Tab:Section({ Title = "Zero Mercy Spammer V2" })
+		local S2 = {
+			on = false,
+			t1 = "",
+			t2 = "",
+			delay = 1.5,
+			style = "@",
+			announced = false,
+		}
+		local pool2 = buildPatternList(getTagName())
+		local function format2(a1, a2, a3, a4, a5)
+			local v1 = getTagName()
+			local v2 = "SCRIPT BY " .. v1 .. " " .. randEmoji() .. " > "
+			local v3 = "---- [ " .. a1 .. " ] ---→ " .. a3
+			local v4 = "---- [ " .. a2 .. " ] ---→ " .. a4
+			local v5 = 190 - (#v2 + #v3 + #v4 + 4)
+			if v5 < 0 then v5 = 0 end
+			local v6 = math.floor(v5 / 2)
+			local str = ""
+			if #a5 > 0 and v6 > 0 then
+				while #str + #a5 <= v6 do
+					str = str .. a5
+				end
+			end
+			local v7 = v2 .. "\n" .. str .. "\n" .. v3 .. "\n" .. str .. "\n" .. v4
+			if #v7 > 190 then
+				v7 = string.sub(v7, 1, 190)
+			end
+			return v7
+		end
+
+		Tab:Input({ Title = "Target 1", Placeholder = "Name...", Callback = function(v) S2.t1 = v or "" end })
+		Tab:Input({ Title = "Target 2", Placeholder = "Name...", Callback = function(v) S2.t2 = v or "" end })
+		Tab:Input({ Title = "Delay (sec)", Placeholder = "1.5", Value = "1.5", Callback = function(v) S2.delay = tonumber(v) or 1.5 end })
+		Tab:Input({ Title = "Line Style", Placeholder = "@", Value = "@", Callback = function(v) S2.style = (v and v ~= "") and v or "@" end })
+		Tab:Toggle({
+			Title = "2 Target Spammer",
+			Desc = "Starts/stops Zero Mercy 2 Target spam.",
+			Value = false,
+			Callback = function(state)
+				S2.on = state
+				if not state then return end
+				if not S2.announced then
+					S2.announced = true
+					pool2 = buildPatternList(getTagName())
+					playAlertSound()
+					sendLoadingBanner("2 TARGET SPAM LOADING....")
+				end
+				task.spawn(function()
+					while S2.on and (Running == nil or Running) do
+						local p1 = S2.t1 ~= "" and S2.t1 or "PLAYER1"
+						local p2 = S2.t2 ~= "" and S2.t2 or "PLAYER2"
+						local item = pool2[math.random(1, #pool2)]
+						sendChat(format2(p1, p2, item, item, S2.style))
+						task.wait(S2.delay)
+					end
+					S2.on = false
+				end)
+			end
+		})
+		Track({ Disconnect = function() S2.on = false end })
+	end
+
+	-- New Pattern-1 Spammer
+	do
+		Tab:Section({ Title = "Zero Mercy Spammer UV1" })
+		local P1 = {
+			on = false,
+			target = "",
+			delay = 2,
+			style = "_",
+			announced = false,
+		}
+
+		Tab:Input({ Title = "Target Name", Placeholder = "Enter Name...", Callback = function(v) P1.target = v or "" end })
+		Tab:Input({ Title = "Delay (sec)", Placeholder = "2", Value = "2", Callback = function(v) P1.delay = tonumber(v) or 2 end })
+		Tab:Input({ Title = "Line Style", Placeholder = "_ @ # + ~", Value = "_", Callback = function(v) P1.style = (v and v ~= "") and v or "_" end })
+		Tab:Toggle({
+			Title = "Pattern-1 Spammer",
+			Desc = "Starts/stops Zero Mercy New Pattern-1 spam.",
+			Value = false,
+			Callback = function(state)
+				P1.on = state
+				if not state then return end
+				if P1.target == "" then
+					if Notify then Notify("Zero Mercy", "Enter a target name first", "info", 3) end
+					P1.on = false
+					return
+				end
+				if not P1.announced then
+					P1.announced = true
+					playAlertSound()
+					task.spawn(function()
+						local v1 = getTagName()
+						local v2 = randEmoji()
+						local v3 = string.rep("_", 153)
+						sendChat("SPAMMER BY " .. v1 .. " " .. v2 .. " " .. v3 .. " " .. v1 .. " SPAM LOADING....")
+					end)
+				end
+				task.spawn(function()
+					while P1.on and (Running == nil or Running) do
+						local v1 = getTagName()
+						local list = buildPatternList(v1)
+						for _, item in pairs(list) do
+							if not P1.on or (Running ~= nil and not Running) then break end
+							local header = "SCRIPT BY " .. v1 .. " " .. randEmoji()
+							local body = "[ " .. P1.target .. " ] " .. item
+							local rem = 190 - (#header + #body + 4)
+							if rem < 0 then rem = 0 end
+							local half = math.floor(rem / 2)
+							local pad = ""
+							while #pad + #P1.style <= half do
+								pad = pad .. P1.style
+							end
+							sendChat(header .. "\n" .. pad .. "\n" .. body .. "\n" .. pad)
+							task.wait(P1.delay)
+						end
+					end
+					P1.on = false
+				end)
+			end
+		})
+		Track({ Disconnect = function() P1.on = false end })
+	end
+
+	-- New Pattern-2 Spammer
+	do
+		Tab:Section({ Title = "Zero Mercy Spammer UV2" })
+		local P2 = {
+			on = false,
+			target = "",
+			delay = 0.9,
+			announced = false,
+		}
+		local dividerPattern = "___________@@@@@@@@@@@@@@@@@@@@@@@@@@@@@_________@@@@@@@@@@@@@@@@@@@@@@@________@@@@@@@@@@@@@@@@@@@@@@@@@@@@_______________________"
+
+		Tab:Input({ Title = "Target Name", Placeholder = "Target name...", Callback = function(v) P2.target = v or "" end })
+		Tab:Input({ Title = "Delay (sec)", Placeholder = "0.9", Value = "0.9", Callback = function(v) P2.delay = tonumber(v) or 0.9 end })
+		Tab:Toggle({
+			Title = "Pattern-2 Spammer",
+			Desc = "Starts/stops Zero Mercy New Pattern-2 spam.",
+			Value = false,
+			Callback = function(state)
+				P2.on = state
+				if not state then return end
+				if not P2.announced then
+					P2.announced = true
+					sendLoadingBanner("SPAM LOADING....")
+				end
+				task.spawn(function()
+					while P2.on and (Running == nil or Running) do
+						local v1 = getTagName()
+						local list = buildPatternList(v1)
+						for _, item in ipairs(list) do
+							if not P2.on or (Running ~= nil and not Running) then break end
+							local tgt = P2.target ~= "" and P2.target or "PLAYER"
+							local header = "SCRIPT BY " .. v1 .. " " .. randEmoji()
+							local line = "> " .. tgt .. " " .. item
+							local len = 190 - (#header + #line + 2)
+							if len < 0 then len = 0 end
+							local mid = string.sub(dividerPattern, 1, len)
+							sendChat(header .. "\n" .. mid .. "\n" .. line)
+							task.wait(P2.delay)
+						end
+					end
+					P2.on = false
+				end)
+			end
+		})
+		Track({ Disconnect = function() P2.on = false end })
+	end
+
+	-- 100+ ROAST Spammer
+	do
+		Tab:Section({ Title = "Zero Mercy Spammer UV3" })
+		local R100 = {
+			on = false,
+			target = "",
+			delay = 2,
+			style = "_",
+			announced = false,
+		}
+
+		Tab:Input({ Title = "Target Name", Placeholder = "Enter Name...", Callback = function(v) R100.target = v or "" end })
+		Tab:Input({ Title = "Delay (sec)", Placeholder = "2", Value = "2", Callback = function(v) R100.delay = tonumber(v) or 2 end })
+		Tab:Input({ Title = "Line Style", Placeholder = "_ @ # + ~", Value = "_", Callback = function(v) R100.style = (v and v ~= "") and v or "_" end })
+		Tab:Toggle({
+			Title = "100+ ROAST Spammer",
+			Desc = "Starts/stops Zero Mercy 100+ ROAST spam.",
+			Value = false,
+			Callback = function(state)
+				R100.on = state
+				if not state then return end
+				if R100.target == "" then
+					if Notify then Notify("Zero Mercy", "Enter a target name first", "info", 3) end
+					R100.on = false
+					return
+				end
+				if not R100.announced then
+					R100.announced = true
+					playAlertSound()
+					task.spawn(function()
+						local v1 = getRawOrDisplayName()
+						local v2 = randEmoji()
+						local v3 = string.rep("_", 153)
+						sendChat("SPAMMER BY " .. v1 .. " " .. v2 .. " " .. v3 .. " " .. v1 .. " SPAM LOADING....")
+					end)
+				end
+				task.spawn(function()
+					while R100.on and (Running == nil or Running) do
+						local v1 = getRawOrDisplayName()
+						local list = buildPatternList(v1)
+						for _, item in pairs(list) do
+							if not R100.on or (Running ~= nil and not Running) then break end
+							local v5 = "SCRIPT BY " .. v1 .. " " .. randEmoji()
+							local v6 = " [ " .. R100.target .. " ] " .. item
+							local v7 = 195 - (#v5 + #v6 + 2)
+							if v7 < 0 then v7 = 0 end
+							local str = ""
+							while #str + #R100.style <= v7 do
+								str = str .. R100.style
+							end
+							sendChat(v5 .. "\n" .. str .. "\n" .. v6)
+							task.wait(R100.delay)
+						end
+					end
+					R100.on = false
+				end)
+			end
+		})
+		Track({ Disconnect = function() R100.on = false end })
+	end
+
+	-- MINI ROASTER Spammer
+	do
+		Tab:Section({ Title = "Zero Mercy Spammer UV4" })
+		local MR = {
+			on = false,
+			target = "",
+			delay = 2,
+			announced = false,
+		}
+
+		Tab:Input({ Title = "Target Name", Placeholder = "Enter Name...", Callback = function(v) MR.target = v or "" end })
+		Tab:Input({ Title = "Delay (sec)", Placeholder = "2", Value = "2", Callback = function(v) MR.delay = tonumber(v) or 2 end })
+		Tab:Toggle({
+			Title = "MINI ROASTER Spammer",
+			Desc = "Starts/stops Zero Mercy MINI ROASTER spam.",
+			Value = false,
+			Callback = function(state)
+				MR.on = state
+				if not state then return end
+				if MR.target == "" then
+					if Notify then Notify("Zero Mercy", "Enter a target name first", "info", 3) end
+					MR.on = false
+					return
+				end
+				if not MR.announced then
+					MR.announced = true
+					playAlertSound()
+					task.spawn(function()
+						local v1 = getRawOrDisplayName()
+						local v2 = string.rep("_", 153)
+						sendChat("ROASTER BY " .. v1 .. " 👑 " .. v2 .. " " .. v1 .. " SPAM LOADING....")
+					end)
+				end
+				task.spawn(function()
+					while MR.on and (Running == nil or Running) do
+						local v1 = getRawOrDisplayName()
+						local list = buildPatternList(v1)
+						local pick = list[math.random(1, #list)]
+						sendChat(MR.target .. " " .. pick)
+						task.wait(MR.delay)
+					end
+					MR.on = false
+				end)
+			end
+		})
+		Track({ Disconnect = function() MR.on = false end })
+	end
+end)()
 
 pcall(function()
 	Config:Load()
